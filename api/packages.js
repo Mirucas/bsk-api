@@ -14,12 +14,12 @@ export default async function handler(req, res) {
       headers: { Authorization: `Bearer ${AIRTABLE_TOKEN}` },
     });
 
+    const rawText = await response.text();
     if (!response.ok) {
-      const errText = await response.text();
-      return res.status(response.status).json({ error: errText });
+      return res.status(response.status).json({ error: rawText });
     }
 
-    const data = await response.json();
+    const data = JSON.parse(rawText);
     const packages = (data.records || []).map((rec) => {
       const f = rec.fields || {};
       return {
