@@ -20,15 +20,17 @@ export default async function handler(req, res) {
     }
 
     const data = JSON.parse(rawText);
-    const packages = (data.records || []).map((rec) => {
-      const f = rec.fields || {};
-      return {
-        id: rec.id,
-        speed: f.speed ?? f.Speed ?? f.name ?? f.Name ?? '',
-        price: f.price ?? f.Price ?? '',
-        popular: Boolean(f.popular ?? f.Popular),
-      };
-    });
+    const packages = (data.records || [])
+      .map((rec) => {
+        const f = rec.fields || {};
+        return {
+          id: rec.id,
+          speed: f.speed ?? f.Speed ?? f.name ?? f.Name ?? '',
+          price: f.price ?? f.Price ?? '',
+          popular: Boolean(f.popular ?? f.Popular),
+        };
+      })
+      .filter((pkg) => String(pkg.speed).trim() !== '' || String(pkg.price).trim() !== '');
 
     return res.status(200).json(packages);
   } catch (err) {
